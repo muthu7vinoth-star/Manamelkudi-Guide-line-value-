@@ -1,36 +1,44 @@
-import streamlit as st
-import pandas as pd
+
 import math
-from io import BytesIO
+from openpyxl import load_workbook
+from google.colab import files
 
-st.title("Manamelkudi Guide Value Calculator")
+# Upload Excel
+uploaded = files.upload()
+filename = next(iter(uploaded))
 
-uploaded = st.file_uploader("Upload Excel", type=["xlsx"])
+# Open Excel
+wb = load_workbook(filename)
+ws = wb.active
 
-if uploaded:
-    df = pd.read_excel(uploaded)
+# 11th Column (K) -> 14th Column (N)
+for row in range(2, ws.max_row + 1):
 
-    def calculate(value):
-        if pd.isna(value) or value == 0:
-            return value
+    value = ws.cell(row=row, column=11).value
 
-        value = float(value)
-        increased = value * 1.20
+    if value is None or value == 0:
+        ws.cell(row=row, column=14).value = value
+        continue
+
+    try:
+        value = float(str(value).replace(',', '').strip())
+        increased = round(value * 1.20, 6)
 
         if value <= 999:
-            return math.ceil(increased / 5) * 5
+            result = math.ceil(increased / 5) * 5
         else:
-            return math.ceil(increased / 500) * 500
+            result = math.ceil(increased / 500) * 500
 
-    if st.button("Process Excel"):
-        df.iloc[:, 13] = df.iloc[:, 10].apply(calculate)
+        ws.cell(row=row, column=14).value = result
 
-        output = BytesIO()
-        df.to_excel(output, index=False)
-        output.seek(0)
+    except (ValueError, TypeError):
+        ws.cell(row=row, column=14).value = value
 
-        st.download_button(
-            "Download Updated Excel",
-            output,
-            "Updated_Excel.xlsx"
-        )
+# Save Excel
+output = 'Updated_Excel.xlsx'
+wb.save(output)
+
+# Download
+files.download(output)
+
+print("Successfully Completed!")

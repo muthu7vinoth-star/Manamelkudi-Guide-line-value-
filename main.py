@@ -1,13 +1,14 @@
 import io
 import math
+import os
 import streamlit as st
 from openpyxl import load_workbook
 
 st.set_page_config(page_title="Guideline Value Updater")
 st.title("Guideline Value +20% Updater")
-st.write("K column மதிப்பை 20% உயர்த்தி, round செய்து N column-ல் எழுதும்.")
+st.write("It Changes the Sub Committee rate to convert 20%")
 
-uploaded = st.file_uploader("Excel (.xlsx) file-ஐ upload செய்யவும்", type=["xlsx"])
+uploaded = st.file_uploader("Excel (.xlsx) file here to upload", type=["xlsx"])
 
 if uploaded is not None:
     wb = load_workbook(uploaded)
@@ -37,10 +38,13 @@ if uploaded is not None:
     wb.save(buffer)
     buffer.seek(0)
 
+    base_name = os.path.splitext(uploaded.name)[0]
+    output_name = f"{base_name}.xlsx"
+
     st.success("Successfully Completed!")
     st.download_button(
-        label="Updated Excel-ஐ Download செய்ய",
+        label="Updated Excel Click to Download Here",
         data=buffer,
-        file_name="Updated_Excel.xlsx",
+        file_name=output_name,
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
